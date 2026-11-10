@@ -15,7 +15,15 @@ from sca.core.logging import get_logger
 from sca.core.schemas import Control
 
 # Importing the modules registers the parsers (via @register).
-from sca.ingestion.parsers import nist_800_53, nist_csf  # noqa: F401
+from sca.ingestion.parsers import (  # noqa: F401
+    anssi_hygiene,
+    cis_controls,
+    iso27001,
+    mitre_attack,
+    nist_800_53,
+    nist_csf,
+    owasp_asvs,
+)
 from sca.ingestion.parsers.base import PARSERS
 
 log = get_logger(__name__)

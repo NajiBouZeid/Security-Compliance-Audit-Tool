@@ -158,3 +158,13 @@ sources:
       and download the reference data (Excel). Save it at the path below.
     file: ../mappings/olir_nist-800-53-rev5_iso-27001-2022.xlsx
     license: Public domain (NIST)
+
+  - id: iso-27001-2022
+    framework: iso-27001
+    version: "2022"
+    method: manual
+    instructions: >
+      Create a CSV (control_id,kind,theme,title[,text]) of the ISO/IEC 27001:2022 clauses 4-10
+      and the 93 Annex A controls. Titles only, unless you hold a licensed copy (then add text).
+    file: iso27001/iso27001_2022_annex_a.csv
+    license: Copyright ISO - never commit
