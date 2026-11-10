@@ -1,0 +1,15 @@
+# Local services. Ollama runs natively on Windows (direct GPU access), not in Docker.
+services:
+  qdrant:
+    image: qdrant/qdrant:v1.20.0  # pinned: matches qdrant-client 1.20
+    container_name: sca-qdrant
+    ports:
+      - "6333:6333"   # REST API + dashboard (http://localhost:6333/dashboard)
+      - "6334:6334"   # gRPC
+    volumes:
+      # Named volume, not a Windows folder bind-mount: Qdrant needs a POSIX filesystem.
+      - qdrant_storage:/qdrant/storage
+    restart: unless-stopped
+
+volumes:
+  qdrant_storage:

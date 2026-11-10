@@ -1,0 +1,34 @@
+# Central configuration. Any value can be overridden with an environment variable
+# using the SCA_ prefix and "__" for nesting, e.g.  SCA_LLM__GENERATOR_MODEL=qwen3.5:4b
+
+paths:
+  data_raw: data/raw              # downloaded standards (local only)
+  data_processed: data/processed  # normalized Control Catalog
+  mappings: data/mappings         # official cross-framework mappings
+  models: models                  # fine-tuned weights
+
+llm:
+  provider: ollama
+  base_url: http://localhost:11434
+  generator_model: qwen3.5:9b     # answers, explanations, remediation
+  helper_model: qwen3.5:4b        # cheap steps: query rewriting, routing
+  temperature: 0.1                # low = factual and repeatable
+  num_ctx: 8192                   # context window (keeps VRAM within 8 GB)
+  timeout_s: 180
+
+embeddings:
+  model: BAAI/bge-m3              # multilingual (EN + FR sources), dense + sparse
+  device: cuda
+  batch_size: 32
+
+reranker:
+  model: BAAI/bge-reranker-v2-m3
+
+vector_store:
+  url: http://localhost:6333
+  collection: controls
+
+retrieval:
+  top_k_dense: 30
+  top_k_sparse: 30
+  top_k_rerank: 5

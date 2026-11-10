@@ -1,0 +1,160 @@
+# Every document the knowledge base is built from.
+# method: auto   -> downloaded by `scripts/download_sources.py`
+#         manual -> you download it yourself (licence/registration) and place it at `file`
+# `file` is relative to data/raw/.
+
+sources:
+  - id: nist-800-53-rev5
+    framework: nist-800-53
+    version: rev5
+    method: auto
+    url: https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json
+    file: nist/NIST_SP-800-53_rev5_catalog.json
+    license: Public domain (U.S. Government work)
+
+  - id: nist-csf-2.0
+    framework: nist-csf
+    version: "2.0"
+    method: auto
+    url: https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json
+    file: nist/NIST_CSF_v2.0_catalog.json
+    license: Public domain (U.S. Government work)
+
+  - id: mitre-attack-enterprise
+    framework: mitre-attack
+    version: enterprise
+    method: auto
+    url: https://raw.githubusercontent.com/mitre-attack/attack-stix-data/master/enterprise-attack/enterprise-attack.json
+    file: mitre/enterprise-attack.json
+    license: MITRE ATT&CK Terms of Use (royalty-free)
+
+  - id: owasp-asvs-5.0
+    framework: owasp-asvs
+    version: "5.0.0"
+    method: auto
+    url: https://github.com/OWASP/ASVS/releases/download/latest/OWASP_Application_Security_Verification_Standard_5.0.0_en.json
+    file: owasp/OWASP_ASVS_5.0.0_en.json
+    license: CC BY-SA 4.0
+
+  - id: ctid-attack-nist-800-53
+    framework: mapping
+    version: attack-16.1
+    method: auto
+    url: https://raw.githubusercontent.com/center-for-threat-informed-defense/mappings-explorer/main/mappings/nist_800_53/attack-16.1/nist_800_53-rev5/enterprise/nist_800_53-rev5_attack-16.1-enterprise.json
+    file: ../mappings/ctid_nist-800-53-rev5_attack-16.1.json
+    license: Apache 2.0
+
+  - id: ctid-attack-cis-8.1
+    framework: mapping
+    version: attack-19.1
+    method: auto
+    url: https://raw.githubusercontent.com/center-for-threat-informed-defense/mappings-explorer/main/mappings/cis/attack-19.1/cis-8.1.2/enterprise/cis-8.1.2_attack-19.1-enterprise.json
+    file: ../mappings/ctid_cis-8.1.2_attack-19.1.json
+    license: Apache 2.0
+
+  - id: cis-controls-8.1.2
+    framework: cis-controls
+    version: "8.1.2"
+    method: manual
+    instructions: >
+      Download "CIS Critical Security Controls v8.1" (Excel) from
+      https://www.cisecurity.org/controls/cis-controls-list (free registration).
+    file: cis/CIS_Controls_v8.1.2.xlsx
+    license: CIS terms of use - do not redistribute
+
+  - id: cis-controls-guide-8.1.2
+    framework: cis-controls
+    version: "8.1.2"
+    method: manual
+    instructions: CIS Controls v8.1.2 guide (PDF), same page as above.
+    file: cis/CIS_Controls_Guide_v8.1.2.pdf
+    license: CIS terms of use - do not redistribute
+
+  # CIS Benchmarks: free registration at https://www.cisecurity.org/cis-benchmarks
+  - id: cis-bench-debian-12
+    framework: cis-benchmark
+    version: debian-12-v2.0.0
+    method: manual
+    instructions: CIS Debian Linux 12 Benchmark v2.0.0 (PDF)
+    file: cis/benchmarks/CIS_Debian_Linux_12_Benchmark_v2.0.0.pdf
+    license: CIS terms of use - do not redistribute
+
+  - id: cis-bench-windows-11
+    framework: cis-benchmark
+    version: windows-11-enterprise-v5.1.0
+    method: manual
+    instructions: CIS Microsoft Windows 11 Enterprise Benchmark v5.1.0 (PDF)
+    file: cis/benchmarks/CIS_Microsoft_Windows_11_Enterprise_Benchmark_v5.1.0.pdf
+    license: CIS terms of use - do not redistribute
+
+  - id: cis-bench-windows-server-2019
+    framework: cis-benchmark
+    version: windows-server-2019-v5.0.0
+    method: manual
+    instructions: CIS Microsoft Windows Server 2019 Benchmark v5.0.0 (PDF)
+    file: cis/benchmarks/CIS_Microsoft_Windows_Server_2019_Benchmark_v5.0.0.pdf
+    license: CIS terms of use - do not redistribute
+
+  - id: cis-bench-docker
+    framework: cis-benchmark
+    version: docker-v1.8.0
+    method: manual
+    instructions: CIS Docker Benchmark v1.8.0 (PDF)
+    file: cis/benchmarks/CIS_Docker_Benchmark_v1.8.0.pdf
+    license: CIS terms of use - do not redistribute
+
+  - id: cis-bench-nginx
+    framework: cis-benchmark
+    version: nginx-v3.0.0
+    method: manual
+    instructions: CIS NGINX Benchmark v3.0.0 (PDF)
+    file: cis/benchmarks/CIS_NGINX_Benchmark_v3.0.0.pdf
+    license: CIS terms of use - do not redistribute
+
+  - id: cis-bench-postgresql-16
+    framework: cis-benchmark
+    version: postgresql-16-v1.1.0
+    method: manual
+    instructions: CIS PostgreSQL 16 Benchmark v1.1.0 (PDF)
+    file: cis/benchmarks/CIS_PostgreSQL_16_Benchmark_v1.1.0.pdf
+    license: CIS terms of use - do not redistribute
+
+  # ANSSI (France). Free to download from https://cyber.gouv.fr
+  - id: anssi-hygiene
+    framework: anssi-hygiene
+    version: "2017"
+    method: manual
+    instructions: >
+      "Guide d'hygiene informatique - 42 mesures" (PDF, French) from https://cyber.gouv.fr
+    file: anssi/guide_hygiene_informatique_anssi.pdf
+    license: Licence Ouverte / Etalab 2.0
+
+  - id: ebios-rm-guide
+    framework: ebios-rm
+    version: "1.0-en"
+    method: manual
+    instructions: >
+      "EBIOS Risk Manager - The method" (PDF, English) from https://cyber.gouv.fr
+    file: anssi/anssi-guide-ebios_risk_manager-en-v1.0.pdf
+    license: Licence Ouverte / Etalab 2.0
+
+  - id: ebios-rm-fiches
+    framework: ebios-rm
+    version: "1.0-fiches-fr"
+    method: manual
+    instructions: >
+      "EBIOS Risk Manager - Le supplement: fiches methodes" (PDF, French) from https://cyber.gouv.fr
+    file: anssi/fiches-methodes-ebios_projet-1.pdf
+    license: Licence Ouverte / Etalab 2.0
+
+  # ISO/IEC 27001:2022 is copyrighted. We use only Annex A identifiers/titles as they appear in
+  # NIST's official OLIR crosswalk (also our ground truth for NIST <-> ISO mapping).
+  - id: olir-nist-800-53-iso-27001
+    framework: mapping
+    version: iso-27001-2022
+    method: manual
+    instructions: >
+      Open https://csrc.nist.gov/projects/olir/informative-reference-catalog/details?referenceId=155
+      and download the reference data (Excel). Save it at the path below.
+    file: ../mappings/olir_nist-800-53-rev5_iso-27001-2022.xlsx
+    license: Public domain (NIST)

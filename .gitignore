@@ -1,0 +1,31 @@
+# ---------- Python ----------
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+
+# ---------- Secrets / local config ----------
+.env
+
+# ---------- Data (standards are licensed: kept local, never committed) ----------
+data/*
+!data/README.md
+!data/samples/
+
+# ---------- Models & experiments ----------
+models/
+mlruns/
+*.safetensors
+*.bin
+*.gguf
+
+# ---------- Tooling / OS ----------
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

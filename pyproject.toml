@@ -1,0 +1,59 @@
+[project]
+name = "sca"
+version = "0.1.0"
+description = "GenAI security compliance audit tool (RAG + transformers) for CIS, ISO 27001, NIST, OWASP and MITRE ATT&CK."
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+authors = [{ name = "Naji Bou Zeid" }]
+dependencies = [
+    "pydantic>=2.7",
+    "pydantic-settings>=2.3",
+    "pyyaml>=6.0",
+    "httpx>=0.27",
+    "qdrant-client>=1.10",
+    "rich>=13.7",
+    "openpyxl>=3.1",   # CIS Controls (xlsx)
+    "pymupdf>=1.24",   # CIS Benchmark (pdf)
+]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.5"]
+ml = [
+    "torch>=2.5",
+    "transformers>=4.45",
+    "sentence-transformers>=3.0",
+    "accelerate>=0.33",
+]
+
+[tool.uv]
+default-groups = ["dev", "ml"]
+
+# PyTorch with CUDA (GPU) wheels come from PyTorch's own index, not PyPI.
+[tool.uv.sources]
+torch = [{ index = "pytorch-cu128" }]
+
+[[tool.uv.index]]
+name = "pytorch-cu128"
+url = "https://download.pytorch.org/whl/cu128"
+explicit = true
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/sca"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F: errors, I: import order, B: bug-prone patterns, UP: modern syntax, S: security (bandit)
+select = ["E", "F", "I", "B", "UP", "S"]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101"]  # assert is fine in tests
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
