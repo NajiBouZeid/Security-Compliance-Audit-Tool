@@ -1,0 +1,30 @@
+{"q": "How many invalid logon attempts should trigger an account lockout?", "relevant": ["nist-800-53:rev5:AC-7", "cis-benchmark:windows-11-enterprise-v5.1.0:1.2.2", "cis-benchmark:windows-server-2019-v5.0.0:1.2.2", "cis-benchmark:debian-12-v2.0.0:5.3.3.1.1"], "type": "semantic"}
+{"q": "What does NIST AC-7 require?", "relevant": ["nist-800-53:rev5:AC-7"], "type": "id"}
+{"q": "Is multi-factor authentication required for administrator accounts?", "relevant": ["cis-controls:8.1.2:6.5", "nist-800-53:rev5:IA-2(1)"], "type": "semantic"}
+{"q": "Require MFA on internet-facing applications", "relevant": ["cis-controls:8.1.2:6.3"], "type": "semantic"}
+{"q": "How do I disable root login over SSH on Debian?", "relevant": ["cis-benchmark:debian-12-v2.0.0:5.1.20"], "type": "remediation"}
+{"q": "Minimum password length on Windows 11", "relevant": ["cis-benchmark:windows-11-enterprise-v5.1.0:1.1.4"], "type": "semantic"}
+{"q": "What minimum password length does OWASP ASVS require?", "relevant": ["owasp-asvs:5.0.0:V6.2.1"], "type": "semantic"}
+{"q": "How should an application prevent SQL injection?", "relevant": ["owasp-asvs:5.0.0:V1.2.4"], "type": "semantic"}
+{"q": "Requirements for performing and testing backups", "relevant": ["nist-800-53:rev5:CP-9", "cis-controls:8.1.2:11.2", "nist-csf:2.0:PR.DS-11", "iso-27001:2022:A.8.13", "anssi-hygiene:2017:R37"], "type": "semantic"}
+{"q": "Encrypt sensitive data at rest", "relevant": ["cis-controls:8.1.2:3.11", "nist-800-53:rev5:SC-28"], "type": "semantic"}
+{"q": "Which events must be logged for security auditing?", "relevant": ["nist-800-53:rev5:AU-2", "cis-controls:8.1.2:8.2", "iso-27001:2022:A.8.15"], "type": "semantic"}
+{"q": "Patch management for operating systems", "relevant": ["cis-controls:8.1.2:7.3", "nist-800-53:rev5:SI-2", "anssi-hygiene:2017:R34", "cis-benchmark:debian-12-v2.0.0:1.2.2.1"], "type": "semantic"}
+{"q": "Security awareness training for employees", "relevant": ["cis-controls:8.1.2:14.1", "nist-800-53:rev5:AT-2", "iso-27001:2022:A.6.3", "anssi-hygiene:2017:R2"], "type": "semantic"}
+{"q": "Incident response plan", "relevant": ["nist-800-53:rev5:IR-8", "nist-csf:2.0:ID.IM-04", "iso-27001:2022:A.5.24", "cis-controls:8.1.2:17.1"], "type": "semantic"}
+{"q": "Docker containers must not run in privileged mode", "relevant": ["cis-benchmark:docker-v1.8.0:5.5", "cis-benchmark:docker-v1.8.0:5.23"], "type": "semantic"}
+{"q": "Which TLS versions should NGINX allow?", "relevant": ["cis-benchmark:nginx-v3.0.0:4.1.4"], "type": "semantic"}
+{"q": "Log connection attempts in PostgreSQL", "relevant": ["cis-benchmark:postgresql-16-v1.1.0:3.1.20"], "type": "semantic"}
+{"q": "Windows firewall domain profile should be on", "relevant": ["cis-benchmark:windows-11-enterprise-v5.1.0:9.1.1", "cis-benchmark:windows-server-2019-v5.0.0:9.1.1"], "type": "semantic"}
+{"q": "Attackers guessing passwords repeatedly", "relevant": ["mitre-attack:enterprise:T1110", "mitre-attack:enterprise:T1110.001"], "type": "semantic"}
+{"q": "Ransomware encrypting files", "relevant": ["mitre-attack:enterprise:T1486"], "type": "semantic"}
+{"q": "What is T1566?", "relevant": ["mitre-attack:enterprise:T1566"], "type": "id"}
+{"q": "ISO 27001 A.8.5", "relevant": ["iso-27001:2022:A.8.5"], "type": "id"}
+{"q": "Privileged access rights management", "relevant": ["iso-27001:2022:A.8.2", "nist-800-53:rev5:AC-6(5)", "anssi-hygiene:2017:R29"], "type": "semantic"}
+{"q": "Maintain an inventory of enterprise assets", "relevant": ["cis-controls:8.1.2:1.1"], "type": "semantic"}
+{"q": "Comment choisir et dimensionner les mots de passe ?", "relevant": ["anssi-hygiene:2017:R10"], "type": "french"}
+{"q": "Faut-il sauvegarder les composants critiques ?", "relevant": ["anssi-hygiene:2017:R37"], "type": "french"}
+{"q": "Interdire l'accès à Internet depuis les postes d'administration", "relevant": ["anssi-hygiene:2017:R27"], "type": "french"}
+{"q": "What are strategic scenarios in EBIOS Risk Manager workshop 3?", "relevant": ["ebios-rm:1.0-en:WS3*"], "type": "methodology"}
+{"q": "How is the security baseline defined in EBIOS RM?", "relevant": ["ebios-rm:1.0-en:WS1*"], "type": "methodology"}
+{"q": "Information security risk assessment requirements in ISO 27001", "relevant": ["iso-27001:2022:6.1.2"], "type": "semantic"}

@@ -65,11 +65,11 @@ The standards themselves must be downloaded separately: see [data/README.md](dat
 ## Project status
 
 - [x] Phase 0: Foundations
-- [ ] Phase 1: Control Catalog (ingestion)
-- [ ] Phase 2: Retrieval + Compliance Q&A
-- [ ] Phase 3: Cross-framework mapping
-- [ ] Phase 4: Configuration auditing
-- [ ] Phase 5: Security layer
+- [x] Phase 1: Control Catalog (ingestion): 15 sources, ~5,000 records, ~8,700 official mappings
+- [ ] Phase 2: Retrieval + Compliance Q&A (code done, index + evaluation pending model download)
+- [ ] Phase 3: Cross-framework mapping (official graph + fine-tuned bge-m3: Hit@5 0.50 -> 0.85 Benchmark->CIS v8, unseen NIST->ISO 0.55 -> 0.67)
+- [ ] Phase 4: Configuration auditing (deterministic engine done: sshd, sysctl, PostgreSQL, NGINX, Docker, Windows; LLM explanations pending)
+- [ ] Phase 5: Security layer (integrity, rules, domain-adapted DeBERTa classifier: 27% -> 0.1% false positives on standards, guard wired into Q&A)
 - [ ] Phase 6: API, UI, packaging
 - [ ] Phase 7: Evaluation
 

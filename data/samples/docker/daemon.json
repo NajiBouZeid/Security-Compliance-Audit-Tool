@@ -1,0 +1,9 @@
+{
+  "icc": false,
+  "log-level": "debug",
+  "insecure-registries": ["registry.example.test:5000"],
+  "live-restore": true,
+  "no-new-privileges": true,
+  "log-driver": "json-file",
+  "log-opts": { "max-size": "10m" }
+}

@@ -18,5 +18,7 @@ def get_logger(name: str, level: int = logging.INFO) -> logging.Logger:
             datefmt="[%X]",
             handlers=[RichHandler(rich_tracebacks=True, show_path=False)],
         )
+        for noisy in ("httpx", "httpcore", "urllib3"):   # one line per HTTP request otherwise
+            logging.getLogger(noisy).setLevel(logging.WARNING)
         _CONFIGURED = True
     return logging.getLogger(name)

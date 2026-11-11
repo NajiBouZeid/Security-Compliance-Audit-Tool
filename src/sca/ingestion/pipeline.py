@@ -17,7 +17,9 @@ from sca.core.schemas import Control
 # Importing the modules registers the parsers (via @register).
 from sca.ingestion.parsers import (  # noqa: F401
     anssi_hygiene,
+    cis_benchmark,
     cis_controls,
+    ebios_rm,
     iso27001,
     mitre_attack,
     nist_800_53,

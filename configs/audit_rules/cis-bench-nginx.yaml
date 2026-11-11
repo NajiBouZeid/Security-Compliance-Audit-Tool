@@ -1,0 +1,29 @@
+# CIS NGINX Benchmark v3.0.0 - directive checks on nginx.conf (+ included files).
+# scope: effective = last occurrence; every = all occurrences must pass; any = at least one.
+benchmark: cis-bench-nginx
+target: nginx
+fix_file: /etc/nginx/nginx.conf (http block)
+rules:
+  - {rec: "2.4.3", key: keepalive_timeout, op: between, value: [1, 10], default: "75", scope: every, fix: "keepalive_timeout 10;"}
+  - {rec: "2.4.4", key: send_timeout, op: between, value: [1, 10], default: "60", scope: every, fix: "send_timeout 10;"}
+  - {rec: "2.5.1", key: server_tokens, op: eq, value: "off", default: "on", scope: every, fix: "server_tokens off;"}
+  - rec: "4.1.4"
+    key: ssl_protocols
+    op: none_of
+    value: [SSLv2, SSLv3, TLSv1, TLSv1.1, TLSv1.2]
+    default: TLSv1.2 TLSv1.3
+    scope: every
+    fix: "ssl_protocols TLSv1.3;"
+  - rec: "4.1.8"
+    key: add_header
+    op: regex
+    # max-age of at least 31536000 (one year)
+    value: '(?i)Strict-Transport-Security\s+"?max-age=(3153[6-9]\d{3}|315[4-9]\d{4}|31[6-9]\d{5}|3[2-9]\d{6}|[4-9]\d{7}|\d{9,})\b.*'
+    scope: any
+    fix: 'add_header Strict-Transport-Security "max-age=63072000; includeSubDomains; preload" always;'
+  - rec: "5.3.1"
+    key: add_header
+    op: regex
+    value: '(?i)X-Content-Type-Options\s+"?nosniff"?\s+always'
+    scope: any
+    fix: 'add_header X-Content-Type-Options "nosniff" always;'

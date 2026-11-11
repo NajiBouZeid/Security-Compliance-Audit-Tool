@@ -1,0 +1,49 @@
+# OpenSSH server rules for CIS Debian Linux 12 Benchmark v2.0.0 (section 5.1).
+# Only identifiers and expected values live here; titles, rationale and official remediation
+# are read at runtime from the local (licensed) catalog.
+# `default` = OpenSSH 9.2 built-in value used when the keyword is absent (what `sshd -T` shows).
+# sysctl rules (1.5.x, 3.3.x) are extracted automatically from the benchmark text.
+benchmark: cis-bench-debian-12
+target: sshd
+fix_file: /etc/ssh/sshd_config.d/00-cis.conf   # included first on Debian 12 -> wins (first match)
+rules:
+  - {rec: "5.1.5", key: banner, op: regex, value: '/\S+', fix: "Banner /etc/issue.net"}
+  - rec: "5.1.6"
+    key: ciphers
+    op: none_of
+    value: [3des-cbc, blowfish-cbc, cast128-cbc, aes128-cbc, aes192-cbc, aes256-cbc,
+            arcfour, arcfour128, arcfour256, rijndael-cbc@lysator.liu.se]
+    default: chacha20-poly1305@openssh.com,aes128-ctr,aes192-ctr,aes256-ctr,aes128-gcm@openssh.com,aes256-gcm@openssh.com
+    fix: "Ciphers aes256-gcm@openssh.com,aes128-gcm@openssh.com,aes256-ctr,aes192-ctr,aes128-ctr"
+  - rec: "5.1.7"
+    checks:
+      - {key: clientaliveinterval, op: ge, value: 1, default: "0"}
+      - {key: clientalivecountmax, op: ge, value: 1, default: "3"}
+    fix: "ClientAliveInterval 15\nClientAliveCountMax 3"
+  - {rec: "5.1.8", key: disableforwarding, op: eq, value: "yes", default: "no", fix: "DisableForwarding yes"}
+  - {rec: "5.1.9", key: gssapiauthentication, op: eq, value: "no", default: "no", fix: "GSSAPIAuthentication no"}
+  - {rec: "5.1.10", key: hostbasedauthentication, op: eq, value: "no", default: "no", fix: "HostbasedAuthentication no"}
+  - {rec: "5.1.11", key: ignorerhosts, op: eq, value: "yes", default: "yes", fix: "IgnoreRhosts yes"}
+  - rec: "5.1.12"
+    key: kexalgorithms
+    op: none_of
+    value: [diffie-hellman-group1-sha1, diffie-hellman-group14-sha1, diffie-hellman-group-exchange-sha1]
+    default: sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,ecdh-sha2-nistp256,ecdh-sha2-nistp384,ecdh-sha2-nistp521,diffie-hellman-group-exchange-sha256,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group14-sha256
+    fix: "KexAlgorithms sntrup761x25519-sha512@openssh.com,curve25519-sha256,curve25519-sha256@libssh.org,diffie-hellman-group16-sha512,diffie-hellman-group18-sha512,diffie-hellman-group-exchange-sha256"
+  - {rec: "5.1.13", key: logingracetime, op: between, value: [1, 60], default: "120", fix: "LoginGraceTime 60"}
+  - {rec: "5.1.14", key: loglevel, op: in, value: [VERBOSE, INFO], default: INFO, fix: "LogLevel VERBOSE"}
+  - rec: "5.1.15"
+    key: macs
+    op: none_of
+    value: [hmac-md5, hmac-md5-96, hmac-ripemd160, hmac-sha1-96, umac-64@openssh.com,
+            hmac-md5-etm@openssh.com, hmac-md5-96-etm@openssh.com, hmac-ripemd160-etm@openssh.com,
+            hmac-sha1-96-etm@openssh.com, umac-64-etm@openssh.com, umac-128-etm@openssh.com]
+    default: umac-64-etm@openssh.com,umac-128-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512-etm@openssh.com,hmac-sha1-etm@openssh.com,umac-64@openssh.com,umac-128@openssh.com,hmac-sha2-256,hmac-sha2-512,hmac-sha1
+    fix: "MACs hmac-sha2-512-etm@openssh.com,hmac-sha2-256-etm@openssh.com,hmac-sha2-512,hmac-sha2-256"
+  - {rec: "5.1.16", key: maxauthtries, op: le, value: 4, default: "6", fix: "MaxAuthTries 4"}
+  - {rec: "5.1.17", key: maxstartups, op: colon_le, value: [10, 30, 60], default: "10:30:100", fix: "MaxStartups 10:30:60"}
+  - {rec: "5.1.18", key: maxsessions, op: le, value: 10, default: "10", fix: "MaxSessions 10"}
+  - {rec: "5.1.19", key: permitemptypasswords, op: eq, value: "no", default: "no", fix: "PermitEmptyPasswords no"}
+  - {rec: "5.1.20", key: permitrootlogin, op: eq, value: "no", default: prohibit-password, fix: "PermitRootLogin no"}
+  - {rec: "5.1.21", key: permituserenvironment, op: eq, value: "no", default: "no", fix: "PermitUserEnvironment no"}
+  - {rec: "5.1.22", key: usepam, op: eq, value: "yes", default: "no", fix: "UsePAM yes"}

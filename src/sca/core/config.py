@@ -54,6 +54,25 @@ class RerankerConfig(BaseModel):
     model: str = "BAAI/bge-reranker-v2-m3"
 
 
+class VerifierConfig(BaseModel):
+    # multilingual: the corpus is EN + FR (ANSSI, EBIOS fiches); an English-only NLI model
+    # returns meaningless verdicts on French text
+    model: str = "MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7"
+
+
+class SecurityConfig(BaseModel):
+    # DeBERTa-v3 injection classifier: guardrail project checkpoint, domain-adapted to
+    # compliance text by scripts/train_injection.py (base: models/injection-deberta-v3)
+    injection_model: Path = Path("models/injection-deberta-v3-sca")
+    threshold_query: float = 0.99       # user questions (the guardrail's tuned threshold)
+    threshold_document: float = 0.99    # retrieved chunks / ingested text (calibrated on corpus)
+    block_on_heuristic: bool = True     # high-severity heuristic hit blocks even if model is unsure
+
+    def model_path(self) -> Path:
+        p = self.injection_model
+        return p if p.is_absolute() else PROJECT_ROOT / p
+
+
 class VectorStoreConfig(BaseModel):
     url: str = "http://localhost:6333"
     collection: str = "controls"
@@ -78,6 +97,8 @@ class Settings(BaseSettings):
     llm: LLMConfig = LLMConfig()
     embeddings: EmbeddingsConfig = EmbeddingsConfig()
     reranker: RerankerConfig = RerankerConfig()
+    verifier: VerifierConfig = VerifierConfig()
+    security: SecurityConfig = SecurityConfig()
     vector_store: VectorStoreConfig = VectorStoreConfig()
     retrieval: RetrievalConfig = RetrievalConfig()
 

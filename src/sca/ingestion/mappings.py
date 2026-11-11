@@ -114,6 +114,29 @@ def _olir_iso() -> Iterator[ControlMapping]:
                     )
 
 
+def _cis_benchmarks() -> Iterator[ControlMapping]:
+    """Links printed inside each CIS Benchmark recommendation (CIS Controls v8, NIST refs)."""
+    from sca.ingestion.pipeline import load_catalog  # local import: avoid a cycle
+
+    for c in load_catalog():
+        if c.framework.value != "cis-benchmark" or c.kind.value != "recommendation":
+            continue
+        for sg in c.extra.get("cis_controls_v8", []):
+            yield ControlMapping(
+                source_uid=c.uid,
+                target_uid=f"{CIS}:{sg}",
+                relation=MappingRelation.SUBSET,   # a benchmark setting implements a safeguard
+                origin="cis-benchmark",
+            )
+        for nid in c.extra.get("nist_800_53", []):
+            yield ControlMapping(
+                source_uid=c.uid,
+                target_uid=f"{NIST}:{nid}",
+                relation=MappingRelation.SUBSET,
+                origin="cis-benchmark",
+            )
+
+
 def mappings_path() -> Path:
     return get_settings().paths.resolved("data_processed") / "mappings.jsonl"
 
@@ -123,6 +146,7 @@ def build(known_uids: set[str]) -> Counter:
         "ctid-nist": lambda: _ctid("ctid-attack-nist-800-53", NIST, normalize_nist_id),
         "ctid-cis": lambda: _ctid("ctid-attack-cis-8.1", CIS, lambda s: s.removeprefix("CIS-")),
         "olir-iso": _olir_iso,
+        "cis-benchmark": _cis_benchmarks,
     }
     stats: Counter = Counter()
     seen: set[tuple[str, str, str]] = set()

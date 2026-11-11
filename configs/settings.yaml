@@ -24,6 +24,9 @@ embeddings:
 reranker:
   model: BAAI/bge-reranker-v2-m3
 
+verifier:
+  model: MoritzLaurer/mDeBERTa-v3-base-xnli-multilingual-nli-2mil7   # multilingual NLI (EN + FR)
+
 vector_store:
   url: http://localhost:6333
   collection: controls

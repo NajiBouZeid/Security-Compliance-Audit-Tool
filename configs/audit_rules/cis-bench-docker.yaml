@@ -1,0 +1,19 @@
+# CIS Docker Benchmark v1.8.0 - daemon settings checkable from /etc/docker/daemon.json.
+# `default` = dockerd built-in value when the key is absent.
+benchmark: cis-bench-docker
+target: docker-daemon
+fix_file: /etc/docker/daemon.json
+rules:
+  - {rec: "2.2", key: icc, op: eq, value: "false", default: "true", fix: '"icc": false'}
+  - {rec: "2.3", key: log-level, op: eq, value: info, default: info, fix: '"log-level": "info"'}
+  - {rec: "2.4", key: iptables, op: eq, value: "true", default: "true", fix: '"iptables": true'}
+  - {rec: "2.5", key: insecure-registries, op: absent, fix: 'remove "insecure-registries"'}
+  - {rec: "2.6", key: storage-driver, op: not_in, value: [aufs], default: overlay2, fix: '"storage-driver": "overlay2"'}
+  - {rec: "2.7", key: storage-driver, op: not_in, value: [devicemapper], default: overlay2, fix: '"storage-driver": "overlay2"'}
+  - {rec: "2.10", key: userns-remap, op: present, fix: '"userns-remap": "default"'}
+  - {rec: "2.13", key: authorization-plugins, op: present, fix: '"authorization-plugins": ["<plugin>"]'}
+  - {rec: "2.14", key: log-driver, op: in, value: [syslog, journald, gelf, fluentd, splunk, awslogs, gcplogs], default: json-file, fix: '"log-driver": "syslog"'}
+  - {rec: "2.15", key: no-new-privileges, op: eq, value: "true", default: "false", fix: '"no-new-privileges": true'}
+  - {rec: "2.16", key: live-restore, op: eq, value: "true", default: "false", fix: '"live-restore": true'}
+  - {rec: "2.17", key: userland-proxy, op: eq, value: "false", default: "true", fix: '"userland-proxy": false'}
+  - {rec: "2.19", key: experimental, op: eq, value: "false", default: "false", fix: '"experimental": false'}

@@ -1,0 +1,17 @@
+# Synthetic, deliberately weak example - NOT a real server
+Include /etc/ssh/sshd_config.d/*.conf
+
+Port 22
+PermitRootLogin no
+MaxAuthTries 6
+LoginGraceTime 2m
+PasswordAuthentication yes
+UsePAM yes
+X11Forwarding yes
+Ciphers +aes128-cbc
+MACs hmac-sha2-512,hmac-sha2-256
+LogLevel VERBOSE
+ClientAliveInterval 300
+
+Match User backup
+    PermitRootLogin yes
