@@ -15,33 +15,18 @@ Windows account policies: export them first (admin PowerShell):
 from __future__ import annotations
 
 import argparse
-from collections import defaultdict
 from pathlib import Path
 
 from rich.console import Console
 from rich.table import Table
 
-from sca.audit.engine import audit
+from sca.audit.engine import audit, group_by_kind
 from sca.audit.models import Status
-from sca.audit.parsers.formats import detect
 from sca.audit.report import actual_of, to_markdown
 
 console = Console()
 STYLE = {Status.PASS: "green", Status.FAIL: "red", Status.NOT_SET: "yellow",
          Status.ERROR: "magenta"}
-
-
-def collect(paths: list[str], kind: str | None) -> dict[str, list[Path]]:
-    groups: dict[str, list[Path]] = defaultdict(list)
-    for p in map(Path, paths):
-        files = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
-        for f in files:
-            k = kind or detect(f)
-            if k:
-                groups[k].append(f)
-            elif not p.is_dir():
-                raise SystemExit(f"cannot detect the type of {f}; use --kind")
-    return groups
 
 
 if __name__ == "__main__":
@@ -58,8 +43,11 @@ if __name__ == "__main__":
                     help="LLM explanations for the N highest-priority findings per target")
     args = ap.parse_args()
 
-    reports = [audit(files, args.benchmark, kind) for kind, files in
-               collect(args.paths, args.kind).items()]
+    try:
+        groups = group_by_kind([Path(p) for p in args.paths], args.kind)
+    except ValueError as exc:
+        raise SystemExit(str(exc)) from None
+    reports = [audit(files, args.benchmark, kind) for kind, files in groups.items()]
     if not reports:
         raise SystemExit("no supported configuration file found")
     if args.prioritize or args.explain:

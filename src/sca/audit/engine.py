@@ -26,7 +26,7 @@ from sca.audit.models import (
     Setting,
     Status,
 )
-from sca.audit.parsers.formats import parse
+from sca.audit.parsers.formats import detect, parse
 from sca.audit.rules import rules_for
 from sca.core.schemas import Control
 
@@ -225,6 +225,21 @@ def audit(
                       key=lambda f: (order[f.status], _rec_key(f.rule.rec)))
     return AuditReport(target=f"{doc.kind} ({benchmark})", files=doc.files,
                        findings=findings, warnings=warnings)
+
+
+def group_by_kind(paths: list[Path], kind: str | None = None) -> dict[str, list[Path]]:
+    """Files (or folders, searched recursively) grouped by config type. In a folder, files of
+    unknown type are skipped; a single file of unknown type is an error."""
+    groups: dict[str, list[Path]] = {}
+    for p in paths:
+        files = sorted(x for x in p.rglob("*") if x.is_file()) if p.is_dir() else [p]
+        for f in files:
+            k = kind or detect(f)
+            if k:
+                groups.setdefault(k, []).append(f)
+            elif not p.is_dir():
+                raise ValueError(f"cannot detect the type of {f.name}; choose the config type")
+    return groups
 
 
 def _rec_key(rec: str) -> tuple[int, ...]:
