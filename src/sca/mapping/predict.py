@@ -67,23 +67,26 @@ MIN_TEXT_FOR_MAPPING_MODEL = 30     # "has a statement at all" (ISO records have
 
 
 def route(ctl: Control, target_framework: str, k: int = 10,
-          retriever: Retriever | None = None) -> list[tuple[str, float]]:
+          retriever: Retriever | None = None,
+          exclude_families: frozenset[str] = frozenset()) -> list[tuple[str, float]]:
     """Pick the predictor by what the source control contains (measured in eval_mapping.py).
 
     * real statement text  -> fine-tuned mapping model (Hit@5 0.85 vs 0.50 benchmark->CIS v8)
-    * title only (ISO 27001, copyright) -> hybrid retrieval + cross-encoder reranker
+    * ISO as TARGET: its index vectors are OLIR-proxy descriptions (sca.mapping.enrich)
+    * title only (ISO 27001 as SOURCE, copyright) -> hybrid retrieval + cross-encoder reranker
       (0.60 vs 0.45 ISO->NIST: a 3-word title gives the mapping model too little to embed)
     Equal-weight RRF of both was measured too and is worse than routing on most pairs.
     """
     from sca.mapping import encoder
 
     if encoder.available() and len(ctl.text or ctl.guidance) >= MIN_TEXT_FOR_MAPPING_MODEL:
-        return encoder.search(ctl, target_framework, k)
+        return encoder.search(ctl, target_framework, k, exclude_families=exclude_families)
     return semantic_candidates(ctl, target_framework, k, retriever)
 
 
 def ensemble(ctl: Control, target_framework: str, k: int = 10,
-             retriever: Retriever | None = None, depth: int = 20) -> list[tuple[str, float]]:
+             retriever: Retriever | None = None, depth: int = 20,
+             exclude_families: frozenset[str] = frozenset()) -> list[tuple[str, float]]:
     """RRF fusion of the fine-tuned mapping model and hybrid retrieval + reranker.
 
     They fail differently: the fine-tuned model learned categorical crosswalk relations
@@ -95,7 +98,8 @@ def ensemble(ctl: Control, target_framework: str, k: int = 10,
 
     lists = [semantic_candidates(ctl, target_framework, depth, retriever)]
     if encoder.available():
-        lists.append(encoder.search(ctl, target_framework, depth))
+        lists.append(encoder.search(ctl, target_framework, depth,
+                                    exclude_families=exclude_families))
     fused: dict[str, float] = {}
     for lst in lists:
         for rank, (uid, _) in enumerate(lst, start=1):

@@ -23,6 +23,7 @@ from collections import defaultdict
 from sca.ingestion.mappings import load_mappings
 from sca.mapping import encoder
 from sca.mapping.data import is_heldout_pair, is_test_source
+from sca.mapping.enrich import nist_family
 from sca.mapping.graph import framework_of
 from sca.mapping.predict import catalog, ensemble, route, semantic_candidates
 from sca.retrieval.search import Retriever
@@ -71,12 +72,15 @@ if __name__ == "__main__":
         for name, mode, rerank in configs:
             t0, hit5, rec10, mrr = time.time(), 0.0, 0.0, 0.0
             for s, targets in items:
+                # ISO targets are described with NIST text: hide the query's own family
+                ex = frozenset({nist_family(s)}) if src_fw == "nist-800-53" else frozenset()
                 if mode == "mapping":
-                    pred = [u for u, _ in encoder.search(cat[s], tgt_fw, 10)]
+                    pred = [u for u, _ in encoder.search(cat[s], tgt_fw, 10, exclude_families=ex)]
                 elif mode == "route":
-                    pred = [u for u, _ in route(cat[s], tgt_fw, 10, retr)]
+                    pred = [u for u, _ in route(cat[s], tgt_fw, 10, retr, exclude_families=ex)]
                 elif mode == "ensemble":
-                    pred = [u for u, _ in ensemble(cat[s], tgt_fw, 10, retr)]
+                    pred = [u for u, _ in ensemble(cat[s], tgt_fw, 10, retr,
+                                                   exclude_families=ex)]
                 else:
                     pred = [u for u, _ in semantic_candidates(cat[s], tgt_fw, 10, retr, mode,
                                                               rerank)]
