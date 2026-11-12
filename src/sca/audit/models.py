@@ -78,7 +78,7 @@ class Rule(BaseModel):
     checks: list[Check]
     fix: str = ""                    # line(s) to put in the config
     fix_file: str = ""               # where the fix goes
-    origin: str = "manual"           # manual | extracted | llm-draft (needs review)
+    origin: str = "manual"           # manual | extracted | llm-draft | llm-reviewed
     note: str = ""
 
 

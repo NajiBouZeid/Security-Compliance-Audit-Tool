@@ -28,6 +28,9 @@ def load_pack(path: Path) -> list[Rule]:
     bench, target = data["benchmark"], data["target"]
     rules = []
     for r in data["rules"]:
+        if r.get("origin") == "llm-draft":
+            raise ValueError(f"{path.name}: rec {r.get('rec')} is an unreviewed LLM draft; "
+                             "review it and set origin: llm-reviewed")
         checks = r.get("checks") or [
             {k: r[k] for k in ("key", "op", "value", "default", "scope") if k in r}
         ]

@@ -157,3 +157,14 @@ def test_parser_never_exposes_secrets(tmp_path):
     doc = parse([conf])
     s = doc.effective("ssl_key_password")
     assert s.value == MASK and "topsecret" not in s.raw
+
+
+def test_negative_number_is_not_a_relative_list():
+    # found by the rule-draft probes: '-1' became '0' (relative to default '0') and passed
+    from sca.audit.engine import evaluate_check
+    from sca.audit.models import Check, ConfigDoc, Op, Setting, Status
+
+    doc = ConfigDoc(kind="sysctl", files=["f"],
+                    settings=[Setting(key="fs.suid_dumpable", value="-1", file="f", line=1)])
+    check = Check(key="fs.suid_dumpable", op=Op.EQ, value="0", default="0")
+    assert evaluate_check(check, doc).status == Status.FAIL

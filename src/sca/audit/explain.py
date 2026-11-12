@@ -23,7 +23,6 @@ from __future__ import annotations
 
 import hashlib
 import json
-import os
 import re
 from pathlib import Path
 
@@ -33,6 +32,7 @@ from sca.audit.models import Finding, Status
 from sca.audit.redact import redact
 from sca.audit.report import actual_of, expected_of
 from sca.core.config import get_settings
+from sca.llm.cache import JsonCache
 from sca.qa.verify import LiteralCheck, SentenceCheck, check_literals, verify_claims
 from sca.security.guard import Guard, Verdict
 from sca.security.sanitize import sanitize
@@ -191,23 +191,8 @@ class Explainer:
         self.llm = llm or OllamaClient()
         self.guard = guard or Guard()
         self.verify = verify
-        self.cache_path = cache_path or (
-            get_settings().paths.resolved("data_processed") / "explanations.json")
-        self._cache: dict[str, str] = self._load_cache()
-
-    def _load_cache(self) -> dict[str, str]:
-        """An empty or corrupt cache (e.g. truncated by a full disk) is treated as empty."""
-        try:
-            data = json.loads(self.cache_path.read_text(encoding="utf-8"))
-        except (FileNotFoundError, json.JSONDecodeError, UnicodeDecodeError):
-            return {}
-        return data if isinstance(data, dict) else {}
-
-    def _save_cache(self) -> None:
-        """Write to a temp file then rename, so a failed write never truncates the cache."""
-        tmp = self.cache_path.with_suffix(".json.tmp")
-        tmp.write_text(json.dumps(self._cache, indent=1), encoding="utf-8")
-        os.replace(tmp, self.cache_path)
+        self.cache = JsonCache(cache_path or (
+            get_settings().paths.resolved("data_processed") / "explanations.json"))
 
     def _context(self, f: Finding) -> tuple[dict, list[str], dict[str, str], str]:
         from sca.audit.priority import top_techniques
@@ -253,11 +238,10 @@ class Explainer:
         messages = build_messages(sources, system)
         model = self.llm.config.generator_model
         key = hashlib.sha256(json.dumps([PROMPT_VERSION, model, messages]).encode()).hexdigest()
-        cached = key in self._cache
-        raw = self._cache[key] if cached else self.llm.chat(messages)
+        cached = key in self.cache
+        raw = self.cache.get(key) if cached else self.llm.chat(messages)
         if not cached:      # raw output is cached; the output guard re-runs on every read
-            self._cache[key] = raw
-            self._save_cache()
+            self.cache.set(key, raw)
         text, out_verdict = self.guard.check_output(raw, system)
         if out_verdict.blocked:
             text = BLOCKED

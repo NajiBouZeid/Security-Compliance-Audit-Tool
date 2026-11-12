@@ -65,3 +65,50 @@ were false positives and the check was tightened.
 v3 removed most literal failures (they came from copied 20-line CIS bash scripts). The remaining
 weakness is unsupported claims (27%): these are flagged, not hidden, so the explanation is
 advisory and the report always shows the official text beside it.
+
+## LLM-drafted rules (Phase 4b)
+- The helper model reads one recommendation (title, audit, remediation, stated default) and
+  proposes key / operator / value / default / scope as JSON (`sca.audit.draft`). Code then
+  rejects malformed checks (unknown operator, wrong value shape, regex that does not compile or
+  is too long, impossible key) and flags, for the reviewer, every key, value or default the
+  benchmark text does not state and any "evidence" quote that is not verbatim.
+- **The fix line is written by code** from the checked values (one template per config type);
+  list exclusions and regexes get no fix rather than a guessed one.
+- **Drafts are never loaded**: they are written to `data/processed/rule_drafts/` (gitignored,
+  identifiers and values only), and `load_pack` refuses `origin: llm-draft`. A reviewer copies
+  an entry into a pack and sets `origin: llm-reviewed`.
+- Drafts are scored by **behaviour**, not wording: draft and trusted rule are run on the same
+  probe configurations (key absent, every boundary value, compliant + non-compliant pairs in
+  both orders for precedence and scope). A draft is *unsafe* when it passes a configured value
+  that the trusted rule fails.
+
+Evaluation (`scripts/eval_draft_rules.py`, qwen2.5:7b; gold = 52 hand-written rules + 45 rules
+extracted by regex from the benchmark text; the model never sees the gold):
+
+| | v1 | v2 |
+|---|---|---|
+| valid drafts | 96/97 | 96/97 |
+| key correct | 81 | 80 |
+| behaviour identical | 45 | 46 |
+| identical, or differing only when the key is absent | - | 68 |
+| mean probe agreement | 0.82 | 0.86 |
+| unsafe (pass a configured bad value) | - | 12 (6 Windows) |
+| unsafe drafts flagged by the code checks | - | 10/12 |
+
+Per type (v2): sysctl 0.98, sshd 0.91, PostgreSQL 0.91, Docker 0.78, NGINX 0.77, Windows 0.50.
+v2 added prompt rules (`present` only for "any value", `in` for "at least" levels, NGINX
+scope) and a key-format check; Docker improved (0.52 -> 0.78), "at least" levels did not.
+
+Findings:
+- Most absent-key differences are a *source* choice, not a model error: the draft takes the
+  default the benchmark states (CIS: `logging_collector` default "on"), the hand-written rule
+  the software's own default (PostgreSQL: "off"). The reviewer decides.
+- Windows rules cannot be drafted: the model writes the GPO name ("account lockout threshold")
+  where the secedit key (`LockoutBadCount`) is needed. That mapping is a lookup table, which
+  the extractor already has; drafting is not used for that type.
+- The code checks catch 10 of the 12 unsafe drafts but only 22 of 51 wrong ones overall, so the
+  flags cannot replace review. Drafting is a way to speed up rule writing, never to skip
+  review; the probe comparison is the tool that shows a reviewer what a draft really does.
+- Found on the way: the engine applied sshd's relative list syntax (`-x` = remove from the
+  default) to every value, so a sysctl `-1` with a default of `0` passed. It now applies only to
+  algorithm-list operators.

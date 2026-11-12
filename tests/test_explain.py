@@ -81,14 +81,14 @@ def test_long_literal_survives_pdf_wrap_but_not_edits():
     assert not check_literals(f"`{edited}`", corpus)[0].found
 
 
-def test_corrupt_cache_is_treated_as_empty(tmp_path):
-    from sca.audit.explain import Explainer
 
-    cache = tmp_path / "explanations.json"
-    cache.write_text("", encoding="utf-8")          # truncated by a full disk
-    ex = Explainer(llm=object(), guard=object(), cache_path=cache)
-    assert ex._cache == {}
-    ex._cache["k"] = "v"
-    ex._save_cache()
-    assert Explainer(llm=object(), guard=object(), cache_path=cache)._cache == {"k": "v"}
-    assert not cache.with_suffix(".json.tmp").exists()
+def test_corrupt_cache_is_treated_as_empty(tmp_path):
+    from sca.llm.cache import JsonCache
+
+    path = tmp_path / "explanations.json"
+    path.write_text("", encoding="utf-8")           # truncated by a full disk
+    cache = JsonCache(path)
+    assert cache.data == {}
+    cache.set("k", "v")
+    assert JsonCache(path).get("k") == "v"
+    assert not path.with_suffix(".json.tmp").exists()

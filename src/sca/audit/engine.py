@@ -98,7 +98,13 @@ def compare(op: Op, actual: str, expected) -> bool:
 
 def _result(check: Check, actual: str, evidence: Setting | None, used_default=False):
     try:
-        ok = compare(check.op, expand_relative(actual, check.default), check.value)
+        # '+x' / '-x' / '^x' only means 'relative to the default' for algorithm lists;
+        # elsewhere '-1' is a number (sysctl, PostgreSQL) and must be compared as is
+        if check.op in (Op.NONE_OF, Op.ALL_OF):
+            actual_cmp = expand_relative(actual, check.default)
+        else:
+            actual_cmp = actual
+        ok = compare(check.op, actual_cmp, check.value)
     except (ValueError, TypeError) as exc:
         return CheckResult(check=check, status=Status.ERROR, actual=actual, evidence=evidence,
                            used_default=used_default, reason=str(exc))
