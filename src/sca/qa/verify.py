@@ -66,12 +66,29 @@ def verify_literals(answer: Answer) -> list[LiteralCheck]:
     cited = {c.tag for c in answer.citations}
     corpus = "\n".join(h.chunk.body for i, h in enumerate(answer.hits, start=1)
                        if f"S{i}" in cited or not cited)
+    return check_literals(answer.text, corpus)
+
+
+def check_literals(text: str, corpus: str) -> list[LiteralCheck]:
+    """Every code literal of `text` must occur verbatim (with a boundary) in `corpus`."""
     norm = re.sub(r"\s+", " ", corpus)
+    squashed = re.sub(r"\s+", "", corpus)
     checks = []
-    for lit in literals(answer.text):
+    for lit in literals(text):
         pat = re.escape(re.sub(r"\s+", " ", lit)) + r"(?![\w./-])"
-        checks.append(LiteralCheck(literal=lit, found=re.search(pat, norm) is not None))
+        found = re.search(pat, norm) is not None
+        if not found and len(lit) >= LONG_LITERAL:
+            # PDFs wrap long commands INSIDE tokens ("aes(128|192|256))-\ncbc"): a correct
+            # one-line copy must still match. Only for long literals (a short one without
+            # spaces could match by accident); any changed character still fails ("\h"->"\s").
+            # the boundary still applies ("/etc/ssh/sshd_config" != "...sshd_config.d/")
+            found = re.search(re.escape(re.sub(r"\s+", "", lit)) + r"(?![\w./-])",
+                              squashed) is not None
+        checks.append(LiteralCheck(literal=lit, found=found))
     return checks
+
+
+LONG_LITERAL = 20
 
 
 def split_sentences(text: str) -> list[str]:
@@ -92,7 +109,10 @@ def _nli():
     name = get_settings().verifier.model
     device = resolve_device(get_settings().embeddings.device)
     tok = AutoTokenizer.from_pretrained(name)
-    model = AutoModelForSequenceClassification.from_pretrained(name).to(device).eval()
+    # load straight onto the device: avoids a full temporary fp32 copy in system RAM
+    # (MemoryError measured with ~2.5 GB free while Ollama holds the LLM); same weights.
+    model = AutoModelForSequenceClassification.from_pretrained(
+        name, low_cpu_mem_usage=True, device_map=device).eval()
     labels = {v.lower(): k for k, v in model.config.id2label.items()}
     return tok, model, labels, device, torch
 
@@ -160,9 +180,15 @@ def claims(text: str) -> list[Claim]:
 
 
 def verify(answer: Answer) -> list[SentenceCheck]:
-    bodies = {f"S{i}": h.chunk.body for i, h in enumerate(answer.hits, start=1)}
+    return verify_claims(answer.text,
+                         {f"S{i}": h.chunk.body for i, h in enumerate(answer.hits, start=1)})
+
+
+def verify_claims(text: str, bodies: dict[str, str]) -> list[SentenceCheck]:
+    """NLI-check every claim of `text` against the sources its tags point to.
+    Tags are written [S1], [S2] ...; `bodies` maps "S1" -> source text."""
     checks: list[SentenceCheck] = []
-    for c in claims(answer.text):
+    for c in claims(text):
         claim, tags = c.text, [t for t in c.tags if t in bodies]
         if not tags:
             checks.append(SentenceCheck(sentence=claim, tags=[], verdict="uncited",

@@ -58,3 +58,12 @@ class OllamaClient:
         except httpx.HTTPError as exc:
             raise LLMError(f"Ollama request failed: {exc}") from exc
         return resp.json()["message"]["content"]
+
+    def unload(self, model: str | None = None) -> None:
+        """Free the model's memory now (Ollama otherwise keeps it ~5 min). On a 16 GB laptop
+        llama-server commits ~12 GB for a 7B model: the NLI verifier cannot load next to it."""
+        try:
+            self._http.post("/api/generate", json={
+                "model": model or self.config.generator_model, "keep_alive": 0}, timeout=30)
+        except httpx.HTTPError:
+            pass                                    # best effort: nothing to free

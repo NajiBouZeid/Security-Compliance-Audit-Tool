@@ -107,8 +107,11 @@ class Finding(BaseModel):
     citation: str = ""
     rationale: str = ""
     remediation: str = ""            # official remediation text (local catalog)
+    audit: str = ""                  # official audit procedure (local catalog)
     profiles: list[str] = Field(default_factory=list)
     mapped: list[str] = Field(default_factory=list)   # CIS Controls v8 / NIST 800-53 ids
+    priority: Any = None             # audit.priority.Priority (deterministic), set on demand
+    explanation: Any = None          # audit.explain.Explanation (LLM, verified), on demand
 
 
 class AuditReport(BaseModel):

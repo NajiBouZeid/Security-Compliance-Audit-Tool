@@ -179,6 +179,7 @@ def enrich(finding: Finding, ctl: Control | None) -> Finding:
     finding.uid, finding.title, finding.citation = ctl.uid, ctl.title, ctl.citation()
     finding.rationale = ctl.guidance
     finding.remediation = ctl.extra.get("remediation", "")
+    finding.audit = ctl.extra.get("audit", "")
     finding.profiles = ctl.extra.get("profiles", [])
     finding.mapped = [f"CIS Controls v8 {x}" for x in ctl.extra.get("cis_controls_v8", [])] + [
         f"NIST SP 800-53 {x}" for x in ctl.extra.get("nist_800_53", [])
