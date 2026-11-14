@@ -37,6 +37,8 @@ class Suggestion(BaseModel):
     semantic: float | None = None   # model similarity, uncalibrated: compare within a list only
     evidence: dict[str, float] = Field(default_factory=dict)
     paths: list[list[str]] = Field(default_factory=list)   # human-readable hop chains
+    via: list[str] = Field(default_factory=list)   # intermediate controls on ALL paths (shared
+                                                   # ATT&CK techniques, benchmark recs ...)
 
 
 @lru_cache
@@ -152,6 +154,7 @@ def _from_graph(m: MappedControl, cat: dict[str, Control]) -> Suggestion:
         graph=m.confidence,
         evidence=m.evidence,
         paths=[_path_str(p) for p in m.paths[:3]],
+        via=list(dict.fromkeys(h.target for p in m.paths for h in p[:-1])),
     )
 
 

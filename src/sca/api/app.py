@@ -272,7 +272,7 @@ def map_control(
     k: Annotated[int, Query(ge=1, le=30)] = 10,
     official_only: bool = False,
 ) -> dict:
-    from sca.mapping.predict import catalog, suggest
+    from sca.mapping.predict import MIN_GRAPH_EVIDENCE, catalog, suggest
 
     cat = catalog()
     if control not in cat:
@@ -290,8 +290,12 @@ def map_control(
             notes.append("Model suggestions unavailable (" + QDRANT_HOW + "); "
                          "official and inferred links only.")
             rows = suggest(control, to, k, use_semantic=False)
-    return {"source": {"uid": control, "citation": cat[control].citation()},
-            "suggestions": [s.model_dump(mode="json") for s in rows], "notes": notes}
+    # titles of the intermediate controls, so a path reads "Brute Force" instead of "T1110"
+    names = {u: cat[u].title for s in rows for u in s.via if u in cat}
+    return {"source": {"uid": control, "citation": cat[control].citation(),
+                       "title": cat[control].title},
+            "suggestions": [s.model_dump(mode="json") for s in rows], "notes": notes,
+            "names": names, "min_graph_evidence": MIN_GRAPH_EVIDENCE}
 
 
 # --- security layer ---------------------------------------------------------------------------
