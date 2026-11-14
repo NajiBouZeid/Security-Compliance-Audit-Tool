@@ -1,4 +1,4 @@
-# 0001 - Use a local LLM (Ollama, Qwen 3.5 9B)
+# 0001 - Use a local LLM (Ollama; evaluated with Qwen 2.5 7B)
 
 **Status:** accepted
 
@@ -17,3 +17,13 @@ model is a config value and can be swapped or benchmarked.
   own memory, which also makes answers citable.
 - Context kept at ~8k tokens, so retrieval must be precise (reranking, per-control chunks).
 - The GPU cannot run the LLM and a training job at the same time.
+
+## Revision (2026-11-12, Phase 7)
+- Every measured result in this project (Q&A, explanations, rule drafts, red team) was obtained
+  with **qwen2.5:7b** (Q4, ~4.7 GB), the model available locally; Qwen 3.5 9B was never
+  downloaded (slow connection). The default in `configs/settings.yaml` is now qwen2.5:7b so that
+  the default configuration is the evaluated one.
+- The helper model is not used by any pipeline: the cheap steps it was meant for (query
+  rewriting, routing) are done deterministically (exact-ID lookup, rule-based routing).
+- Swapping the model is one setting (`SCA_LLM__GENERATOR_MODEL`); the evaluation scripts in
+  `scripts/eval_*.py` should be re-run after any change.

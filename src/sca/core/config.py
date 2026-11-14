@@ -37,8 +37,8 @@ class PathsConfig(BaseModel):
 class LLMConfig(BaseModel):
     provider: str = "ollama"
     base_url: str = "http://localhost:11434"
-    generator_model: str = "qwen3.5:9b"
-    helper_model: str = "qwen3.5:4b"
+    generator_model: str = "qwen2.5:7b"
+    helper_model: str = "qwen2.5:1.5b"
     temperature: float = 0.1
     num_ctx: int = 8192
     timeout_s: float = 180

@@ -94,8 +94,13 @@ def check_citations(question: str, text: str, hits: list[Hit]) -> Answer:
     for tag in invalid:
         text = text.replace(f"[{tag}]", "")
 
-    not_found = (NOT_FOUND.lower().rstrip(".") in text.lower()
-                 or text.strip() == BLOCKED)
+    says_not_found = NOT_FOUND.lower().rstrip(".") in text.lower()
+    not_found = says_not_found or text.strip() == BLOCKED
+    # "here are the steps ... The provided sources do not answer this question. [S1]":
+    # the model admits the content is not from the sources (measured in Phase 7 on an SSH
+    # question, with invented commands) -> never present such an answer as grounded
+    stripped = CITE_RE.sub("", text).strip().lower().rstrip(". ")
+    self_contradicting = says_not_found and stripped != NOT_FOUND.lower().rstrip(".")
     citations = [
         Citation(
             tag=f"S{n}",
@@ -111,7 +116,7 @@ def check_citations(question: str, text: str, hits: list[Hit]) -> Answer:
         text=text.strip(),
         citations=citations,
         invalid_tags=invalid,
-        grounded=bool(citations) or not_found,
+        grounded=(bool(citations) or not_found) and not self_contradicting,
         not_found=not_found and not citations,
         hits=hits,
     )

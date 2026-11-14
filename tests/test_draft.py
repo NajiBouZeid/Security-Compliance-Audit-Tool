@@ -118,3 +118,12 @@ def test_drafter_caches_model_output(tmp_path):
     assert drafter.draft(CTL, "b", "sshd").rule is not None
     drafter.draft(CTL, "b", "sshd")
     assert FakeLLM.calls == 1
+
+
+def test_probe_values_respect_key_boundary():
+    from sca.audit.draft import probe_values
+
+    other = Rule(id="d", benchmark="b", rec="2.16", target="docker-daemon",
+                 checks=[Check(key="live-restore-enabled", op=Op.EQ, value="true")],
+                 fix='"live-restore-enabled": true')
+    assert not any("enabled" in v for v in probe_values([other], "live-restore"))

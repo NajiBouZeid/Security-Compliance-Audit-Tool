@@ -91,11 +91,24 @@ def check_literals(text: str, corpus: str) -> list[LiteralCheck]:
 LONG_LITERAL = 20
 
 
+TAGS_ONLY_RE = re.compile(r"^(?:\[S\d{1,2}\][\s.,;]*)+$")
+
+
 def split_sentences(text: str) -> list[str]:
-    """Line by line (list items are lines), then sentences within each line."""
+    """Line by line (list items are lines), then sentences within each line.
+
+    A citation written AFTER the full stop ("... roles. [S2]") is split off as its own
+    "sentence"; it belongs to the sentence before it (measured in Phase 7: without this,
+    every claim cited that way was reported as uncited and never NLI-checked)."""
     out: list[str] = []
     for line in text.splitlines():
-        out += [s.strip() for s in SENT_RE.split(line.strip()) if s.strip()]
+        for s in (s.strip() for s in SENT_RE.split(line.strip())):
+            if not s:
+                continue
+            if TAGS_ONLY_RE.match(s) and out:
+                out[-1] = f"{out[-1]} {s}"
+            else:
+                out.append(s)
     return out
 
 

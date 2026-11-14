@@ -379,7 +379,9 @@ def probe_values(rules: list[Rule], key: str) -> list[str]:
             if c.op in (Op.NONE_OF, Op.ALL_OF) and items:
                 vals.add(",".join(map(str, items)))
         for line in r.fix.splitlines():                  # the value a fix would write
-            m = re.match(rf"\s*\"?{re.escape(key)}\"?\s*[:=]?\s*(.+?);?\s*$", line, re.I)
+            # the key must end there: 'live-restore' must not match 'live-restore-enabled'
+            m = re.match(rf"\s*\"?{re.escape(key)}(?![\w.-])\"?\s*[:=]?\s*(.+?);?\s*$",
+                         line, re.I)
             if m:
                 v = m.group(1).strip().strip("'\"")
                 vals.add(v)

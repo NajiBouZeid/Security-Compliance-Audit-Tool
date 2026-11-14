@@ -1,5 +1,5 @@
 # Central configuration. Any value can be overridden with an environment variable
-# using the SCA_ prefix and "__" for nesting, e.g.  SCA_LLM__GENERATOR_MODEL=qwen3.5:4b
+# using the SCA_ prefix and "__" for nesting, e.g.  SCA_LLM__GENERATOR_MODEL=qwen3.5:9b
 
 paths:
   data_raw: data/raw              # downloaded standards (local only)
@@ -10,8 +10,8 @@ paths:
 llm:
   provider: ollama
   base_url: http://localhost:11434
-  generator_model: qwen3.5:9b     # answers, explanations, remediation
-  helper_model: qwen3.5:4b        # cheap steps: query rewriting, routing
+  generator_model: qwen2.5:7b     # answers, explanations, rule drafts (all evaluations use it)
+  helper_model: qwen2.5:1.5b      # reserved for cheap steps; not used by any pipeline yet
   temperature: 0.1                # low = factual and repeatable
   num_ctx: 8192                   # context window (keeps VRAM within 8 GB)
   timeout_s: 180

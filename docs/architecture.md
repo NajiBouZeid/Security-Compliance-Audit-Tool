@@ -23,8 +23,7 @@ exact citation, and lets all four capabilities share one backbone.
 | `mapping` | Capability 3: cross-framework control mapping |
 | `audit` | Capability 2: config parsers, deterministic rules, LLM enrichment, secret redaction |
 | `security` | Capability 4: hidden-content scan, injection classifier, KB integrity, output guard |
-| `reporting` | audit reports |
-| `api` / `ui` | FastAPI service / Streamlit app |
+| `api` / `ui` | FastAPI service / built-in web page (`ui/static/index.html`) |
 
 Outside the runtime package: `training/` (fine-tuning), `evaluation/` (metrics and datasets),
 `scripts/` (CLI helpers), `tests/`.
@@ -33,9 +32,10 @@ Outside the runtime package: `training/` (fine-tuning), `evaluation/` (metrics a
 
 | Role | Model | Type |
 |---|---|---|
-| Generation | Qwen 3.5 9B (Q4, Ollama) | decoder LLM |
-| Helper | Qwen 3.5 4B | decoder LLM |
+| Generation | Qwen 2.5 7B (Q4, Ollama) | decoder LLM |
 | Retrieval | bge-m3 (multilingual) → fine-tuned | bi-encoder |
 | Reranking | bge-reranker-v2-m3 | cross-encoder |
-| Citation check | nli-deberta-v3-base | NLI cross-encoder |
-| Injection detection | deberta-v3-base → fine-tuned | sequence classifier |
+| Citation check | mDeBERTa-v3-base multilingual NLI | NLI cross-encoder |
+| Injection detection | deberta-v3-base → domain-adapted | sequence classifier |
+
+Measured results: [evaluation.md](evaluation.md).

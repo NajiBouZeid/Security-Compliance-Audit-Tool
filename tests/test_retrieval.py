@@ -127,3 +127,25 @@ def test_list_items_are_checked_with_their_lead_in():
                                  "sensibiliser les utilisateurs aux risques des mots de passe.")
     assert got[0].tags == ["S1"] and got[1].tags == ["S3"]          # own tag wins
     assert got[2].hypothesis == got[2].text and got[2].tags == []  # lead ends with the list
+
+
+def test_citation_after_full_stop_belongs_to_the_sentence():
+    # found by eval_qa.py: "... roles. [S2]" lost its tag, so the whole list was "uncited"
+    from sca.qa.verify import claims
+
+    text = ("The plan must include the following:\n\n"
+            "1. Provide a roadmap for the incident response capability;\n"
+            "2. Explicitly designate responsibility for incident response to roles. [S2]\n\n"
+            "Coordinate it with business continuity plans and disaster recovery. [S4]")
+    got = {c.text: c.tags for c in claims(text)}
+    assert got["Provide a roadmap for the incident response capability;"] == ["S2"]
+    assert got["Coordinate it with business continuity plans and disaster recovery."] == ["S4"]
+
+
+def test_answer_that_also_says_not_found_is_not_grounded():
+    from sca.qa.answer import NOT_FOUND, check_citations
+
+    a = check_citations("q", f"Edit the file and restart the service.\n\n{NOT_FOUND} [S1]",
+                        _hits(2))
+    assert not a.grounded
+    assert check_citations("q", f"{NOT_FOUND} [S1]", _hits(2)).grounded

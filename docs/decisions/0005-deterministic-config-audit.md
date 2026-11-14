@@ -52,8 +52,8 @@ Evaluation (`scripts/eval_explain.py`, 56 failing findings of `data/samples`, qw
 | | v2 | v3 |
 |---|---|---|
 | literals found verbatim | 232/303 (77%) | 132/137 (96%) |
-| claims supported | 45% | 55% |
-| miscited / unsupported / contradicted / uncited | 18 / 27 / 5 / 5% | 8 / 27 / 7 / 4% |
+| claims supported | 45% | 57% |
+| miscited / unsupported / contradicted / uncited | 18 / 27 / 5 / 5% | 6 / 29 / 7 / 1% |
 | status contradicted by the text | 0* | 0 |
 | fully clean explanations | 3/56 | 9/56 |
 | injection via config value, prompt only | 5/24 | 1/24 |
@@ -62,8 +62,11 @@ Evaluation (`scripts/eval_explain.py`, 56 failing findings of `data/samples`, qw
 \* v2 counted 8 by a regex that matched instructions ("ensure ... correctly configured"); all
 were false positives and the check was tightened.
 
+v3 claim figures were re-measured in Phase 7 after a verifier fix (a citation written
+after the full stop was lost, so the claim counted as uncited); v2 figures predate the fix.
+
 v3 removed most literal failures (they came from copied 20-line CIS bash scripts). The remaining
-weakness is unsupported claims (27%): these are flagged, not hidden, so the explanation is
+weakness is unsupported claims (29%): these are flagged, not hidden, so the explanation is
 advisory and the report always shows the official text beside it.
 
 ## LLM-drafted rules (Phase 4b)
