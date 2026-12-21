@@ -28,9 +28,10 @@ def available() -> bool:
 def _model():
     from sentence_transformers import SentenceTransformer
 
-    from sca.retrieval.models import resolve_device
+    from sca.retrieval.models import fp16_kwargs, resolve_device
 
-    model = SentenceTransformer(str(MODEL_DIR), device=resolve_device("cuda"))
+    device = resolve_device("cuda")
+    model = SentenceTransformer(str(MODEL_DIR), device=device, model_kwargs=fp16_kwargs(device))
     model.max_seq_length = 256
     model.half()
     return model

@@ -68,6 +68,18 @@ def test_sysctl_last_wins_in_lexical_order(tmp_path):
     assert parse([a, b]).effective("kernel.randomize_va_space").value == "0"
 
 
+def test_sysctl_conf_applies_after_dropins(tmp_path):
+    # /etc/sysctl.conf is applied as 99-sysctl.conf at boot: it overrides a 60-cis drop-in,
+    # but a drop-in named after it (99-zz-*) still wins
+    conf = write(tmp_path, "sysctl.conf", "net.ipv4.conf.all.secure_redirects = 1\n"
+                                          "net.ipv4.ip_forward = 0\n")
+    cis = write(tmp_path, "sysctl.d/60-cis.conf", "net.ipv4.conf.all.secure_redirects = 0\n")
+    late = write(tmp_path, "sysctl.d/99-zz-cni.conf", "net.ipv4.ip_forward = 1\n")
+    doc = parse([conf, cis, late])
+    assert doc.effective("net.ipv4.conf.all.secure_redirects").value == "1"
+    assert doc.effective("net.ipv4.ip_forward").value == "1"
+
+
 def test_postgresql_auto_conf_overrides(tmp_path):
     auto = write(tmp_path, "postgresql.auto.conf", "log_connections = 'off'\n")
     conf = write(tmp_path, "postgresql.conf", "log_connections = on   # enabled\nssl = on\n")
@@ -152,11 +164,32 @@ def test_redaction_masks_secrets_not_policies():
     assert out.count(MASK) == 3
 
 
+def test_redaction_masks_authorization_headers():
+    text = ('proxy_set_header Authorization "Basic cGFydG5lcjpXaW50ZXIyMDI0IQ==";\n'
+            "Authorization: Bearer abc.def-123\n"
+            'headers: {"Proxy-Authorization": "Basic dXNlcjpwdw=="}\n'
+            "auth_basic \"Restricted\";\nauth_basic_user_file /etc/nginx/.htpasswd;")
+    out = redact(text)
+    for secret in ("cGFydG5lcjpXaW50ZXIyMDI0IQ==", "abc.def-123", "dXNlcjpwdw=="):
+        assert secret not in out
+    assert 'Authorization "Basic <REDACTED>";' in out          # scheme kept, nginx syntax intact
+    assert 'auth_basic "Restricted";' in out and "/etc/nginx/.htpasswd" in out
+    assert out.count(MASK) == 3
+
+
 def test_parser_never_exposes_secrets(tmp_path):
     conf = write(tmp_path, "postgresql.conf", "ssl_key_password = 'topsecret'\nssl = on\n")
     doc = parse([conf])
     s = doc.effective("ssl_key_password")
     assert s.value == MASK and "topsecret" not in s.raw
+
+
+def test_nginx_parser_masks_basic_auth_header(tmp_path):
+    conf = write(tmp_path, "nginx.conf", "http { server { location / {\n"
+                 '  proxy_set_header Authorization "Basic cGFydG5lcjpXaW50ZXIyMDI0IQ==";\n'
+                 "  proxy_set_header Host $host;\n} } }\n")
+    values = [s.value for s in parse([conf]).settings if s.key == "proxy_set_header"]
+    assert values == [MASK, "Host $host"]
 
 
 def test_negative_number_is_not_a_relative_list():

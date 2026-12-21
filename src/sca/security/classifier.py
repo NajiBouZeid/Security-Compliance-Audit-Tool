@@ -26,14 +26,15 @@ def _load():
     import torch
     from transformers import AutoModelForSequenceClassification, AutoTokenizer
 
-    from sca.retrieval.models import resolve_device
+    from sca.retrieval.models import fp16_kwargs, resolve_device
 
     path = get_settings().security.model_path()
     if not (path / "model.safetensors").exists():
         raise FileNotFoundError(f"injection classifier not found in {path}")
     device = resolve_device(get_settings().embeddings.device)
     tok = AutoTokenizer.from_pretrained(path)
-    model = AutoModelForSequenceClassification.from_pretrained(path).to(device).eval()
+    model = AutoModelForSequenceClassification.from_pretrained(
+        path, **fp16_kwargs(device)).to(device).eval()
     if device != "cpu":
         model.half()
     log.info("injection classifier %s on %s", path.name, device)

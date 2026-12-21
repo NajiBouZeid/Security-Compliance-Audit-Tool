@@ -111,7 +111,7 @@ uv run python scripts/eval_draft_rules.py    # LLM-drafted rules vs trusted rule
 uv run python scripts/eval_mapping.py        # mapping on held-out sources and pairs
 uv run python scripts/eval_injection.py      # classifier false positives / detection
 uv run python scripts/eval_security.py       # end-to-end red team
-uv run pytest                                # 100 unit tests
+uv run pytest                                # 103 unit tests
 ```
 
 ## Project status

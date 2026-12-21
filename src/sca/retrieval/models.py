@@ -35,6 +35,27 @@ def resolve_device(wanted: str) -> str:
     return wanted
 
 
+def fp16_kwargs(device: str) -> dict:
+    """Load weights straight in fp16 on the GPU. Loading fp32 and calling .half() afterwards
+    needs twice the memory at load time, and PyTorch keeps that peak reserved: measured
+    8.6 GB of committed RAM for the server process, which left Ollama unable to load."""
+    if device == "cpu":
+        return {}
+    import torch
+
+    return {"dtype": torch.float16}
+
+
+def release_gpu_memory() -> None:
+    """Hand PyTorch's cached-but-unused VRAM back to the driver, so the next program (Ollama)
+    sees what is really free. Never imports torch: a no-op when no model was loaded."""
+    import sys
+
+    torch = sys.modules.get("torch")
+    if torch is not None and torch.cuda.is_available():
+        torch.cuda.empty_cache()
+
+
 def _half(module) -> None:
     """fp16 halves VRAM and roughly doubles speed on the RTX 4060, with no measurable
     retrieval loss for these models."""
@@ -49,7 +70,7 @@ def embedder() -> SentenceTransformer:
 
     cfg = get_settings().embeddings
     device = resolve_device(cfg.device)
-    model = SentenceTransformer(cfg.model, device=device)
+    model = SentenceTransformer(cfg.model, device=device, model_kwargs=fp16_kwargs(device))
     model.max_seq_length = 1024          # our chunks are <= ~500 tokens; caps memory spikes
     if device != "cpu":
         _half(model)
@@ -63,7 +84,8 @@ def reranker() -> CrossEncoder:
 
     cfg = get_settings()
     device = resolve_device(cfg.embeddings.device)
-    model = CrossEncoder(cfg.reranker.model, device=device, max_length=512)
+    model = CrossEncoder(cfg.reranker.model, device=device, max_length=512,
+                         model_kwargs=fp16_kwargs(device))
     if device != "cpu":
         _half(model)
     log.info("reranker %s on %s", cfg.reranker.model, device)

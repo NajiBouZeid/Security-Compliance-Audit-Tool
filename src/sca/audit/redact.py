@@ -23,6 +23,10 @@ _PATTERNS: list[tuple[re.Pattern[str], str]] = [
         r"private[_-]?key|credentials?|auth[_-]?key)\"?\s*[:=]\s*)"
         r"(?!(?:yes|no|on|off|true|false|0|1)\b)(\"[^\"]*\"|'[^']*'|[^\s,;]+)"
      ), rf"\1{MASK}"),
+    # HTTP Authorization header values: base64 user:password for Basic, tokens for the rest
+    # (nginx `proxy_set_header Authorization "Basic ..."`, curl -H, YAML/JSON headers)
+    (re.compile(r"(?i)(\b(?:proxy-)?authorization\b[\"']?\s*[:=]?\s*[\"']?\s*"
+                r"(?:basic|bearer|digest|negotiate|token)\s+)[^\s\"';,]+"), rf"\1{MASK}"),
     # credentials embedded in URLs: scheme://user:password@host
     (re.compile(r"(?i)\b([a-z][a-z0-9+.-]*://[^\s:/@]+:)[^\s@/]+@"), rf"\1{MASK}@"),
     # well-known token formats

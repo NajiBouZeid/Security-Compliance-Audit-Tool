@@ -52,6 +52,10 @@ class OllamaClient:
         }
         if json_mode:
             payload["format"] = "json"
+        # Ollama shares the 8 GB GPU with our encoders: give it the VRAM PyTorch only caches
+        from sca.retrieval.models import release_gpu_memory
+
+        release_gpu_memory()
         try:
             resp = self._http.post("/api/chat", json=payload)
             resp.raise_for_status()

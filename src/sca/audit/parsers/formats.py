@@ -122,8 +122,12 @@ def _kv(kind: str, paths: list[Path], key_fn=str.lower) -> ConfigDoc:
 
 @parser("sysctl")
 def parse_sysctl(paths: list[Path]) -> ConfigDoc:
-    # sysctl.d is applied in lexical order of file NAMES, later files override earlier ones
-    ordered = sorted(paths, key=lambda p: (p.name != "sysctl.conf", p.name))
+    # sysctl.d is applied in lexical order of file NAMES, later files override earlier ones.
+    # /etc/sysctl.conf is NOT first: systemd-sysctl (what runs at boot) reads it through the
+    # symlink /etc/sysctl.d/99-sysctl.conf, so it sorts as that name and overrides nearly every
+    # drop-in (procps `sysctl --system` applies it last of all; the two differ only for drop-ins
+    # named after "99-sysctl.conf", e.g. 99-zz-*.conf, where we follow the boot-time order).
+    ordered = sorted(paths, key=lambda p: "99-sysctl.conf" if p.name == "sysctl.conf" else p.name)
     return _kv("sysctl", ordered, key_fn=lambda k: k.lower().replace("/", "."))
 
 
